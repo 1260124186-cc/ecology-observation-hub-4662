@@ -37,10 +37,14 @@ func EventsOfKind(source EventCatalog, subjectID string, kind model.EventKind) [
 	return filtered
 }
 
-func CollectProtocolObservations(source SurveyCatalog, protocolID string) []model.Observation {
+func CollectCurrentProtocolObservations(source SurveyCatalog, protocolID string) []model.Observation {
 	surveys := source.ListSurveys(protocolID)
 	observations := make([]model.Observation, 0)
 	for _, survey := range surveys {
+		site, err := source.GetSite(survey.SiteID)
+		if err != nil || !site.IsAvailable() {
+			continue
+		}
 		observations = append(observations, source.ListObservations(survey.ID)...)
 	}
 	sort.Slice(observations, func(left, right int) bool { return observations[left].Captured.Before(observations[right].Captured) })

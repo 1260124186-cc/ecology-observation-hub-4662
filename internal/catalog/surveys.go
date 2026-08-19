@@ -9,6 +9,7 @@ type SurveyCatalog interface {
 	ListSurveys(string) []model.Survey
 	SaveObservation(model.Observation) error
 	ListObservations(string) []model.Observation
+	GetSite(string) (model.Site, error)
 }
 
 func CompletedSurveys(source SurveyCatalog, protocolID string) []model.Survey {

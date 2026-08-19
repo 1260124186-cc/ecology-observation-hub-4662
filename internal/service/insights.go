@@ -35,7 +35,7 @@ func (application *Application) Insights(protocolID string) (ProtocolInsights, e
 	if err != nil {
 		return ProtocolInsights{}, err
 	}
-	observations := catalog.CollectProtocolObservations(application.Store, protocol.ID)
+	observations := catalog.CollectCurrentProtocolObservations(application.Store, protocol.ID)
 	statistics := model.BuildProtocolStatistics(protocol, observations)
 	insights := ProtocolInsights{
 		ProtocolID:      protocol.ID,

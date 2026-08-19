@@ -53,6 +53,10 @@ func (site Site) MatchesRegion(region string) bool {
 	return strings.EqualFold(strings.TrimSpace(region), site.Region)
 }
 
+func (site Site) IsAvailable() bool {
+	return site.State == SiteAvailable
+}
+
 func normalizeTags(tags []string) []string {
 	unique := make(map[string]struct{}, len(tags))
 	for _, tag := range tags {
