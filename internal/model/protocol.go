@@ -66,13 +66,15 @@ func (protocol *Protocol) Activate(now time.Time) error {
 	return nil
 }
 
+// Requires 判断指标是否属于协议事先声明的观测项。
+// 采用大小写敏感的精确匹配，仅清理首尾空白；名称相近（如仅大小写不同）的读数不算声明项，应被拒绝。
 func (protocol Protocol) Requires(metric string) bool {
 	needle := strings.TrimSpace(metric)
 	if needle == "" || protocol.State == ProtocolRetired {
 		return false
 	}
 	for _, candidate := range protocol.Metrics {
-		if strings.HasPrefix(needle, candidate) {
+		if needle == candidate {
 			return true
 		}
 	}
