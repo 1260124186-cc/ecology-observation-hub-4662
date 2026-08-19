@@ -67,12 +67,12 @@ func (protocol *Protocol) Activate(now time.Time) error {
 }
 
 func (protocol Protocol) Requires(metric string) bool {
-	needle := strings.TrimSpace(metric)
+	needle := strings.ToLower(strings.TrimSpace(metric))
 	if needle == "" || protocol.State == ProtocolRetired {
 		return false
 	}
 	for _, candidate := range protocol.Metrics {
-		if strings.HasPrefix(needle, candidate) {
+		if candidate == needle {
 			return true
 		}
 	}

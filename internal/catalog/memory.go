@@ -129,7 +129,7 @@ func (store *MemoryStore) SaveObservation(observation model.Observation) error {
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	for _, existing := range store.observations[observation.SurveyID] {
-		if existing.Metric == observation.Metric && existing.Unit != observation.Unit {
+		if existing.Metric == observation.Metric {
 			return ErrConflict
 		}
 	}
