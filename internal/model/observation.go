@@ -26,7 +26,7 @@ type Observation struct {
 }
 
 func NewObservation(id, surveyID, metric string, value float64, unit string, captured time.Time, now time.Time) (Observation, error) {
-	observation := Observation{ID: strings.TrimSpace(id), SurveyID: strings.TrimSpace(surveyID), Metric: strings.ToLower(strings.TrimSpace(metric)), Value: value, Unit: strings.TrimSpace(unit), Flag: assessQuality(value), Captured: captured.UTC(), CreatedAt: now.UTC()}
+	observation := Observation{ID: strings.TrimSpace(id), SurveyID: strings.TrimSpace(surveyID), Metric: strings.TrimSpace(metric), Value: value, Unit: strings.TrimSpace(unit), Flag: assessQuality(value), Captured: captured.UTC(), CreatedAt: now.UTC()}
 	if err := observation.Validate(); err != nil {
 		return Observation{}, err
 	}

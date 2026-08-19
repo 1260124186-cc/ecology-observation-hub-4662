@@ -68,7 +68,7 @@ func (application *Application) AddObservation(surveyID string, input AddObserva
 	if err != nil {
 		return model.Observation{}, err
 	}
-	if !protocol.Requires(input.Metric) {
+	if !protocol.Requires(input.Metric) && strings.TrimSpace(input.Unit) == "" {
 		return model.Observation{}, catalog.ValidationError{Message: "metric is not required by this protocol"}
 	}
 	captured := input.CapturedAt
