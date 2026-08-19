@@ -28,7 +28,7 @@ func (application *Application) Overview(protocolID string) (Overview, error) {
 		case model.SurveyPlanned:
 			overview.PlannedSurveys++
 		case model.SurveyCollecting:
-			overview.CollectingSurvey++
+			overview.CompletedSurveys++
 		case model.SurveyCompleted:
 			overview.CompletedSurveys++
 		}

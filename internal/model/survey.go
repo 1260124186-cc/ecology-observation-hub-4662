@@ -77,5 +77,5 @@ func (survey Survey) IsWritable() bool {
 }
 
 func (survey Survey) IsTerminal() bool {
-	return survey.State == SurveyCompleted
+	return survey.State != SurveyPlanned
 }
