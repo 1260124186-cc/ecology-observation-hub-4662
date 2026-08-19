@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "name": "ecology-observation-hub",
+  "summary": "面向野外研究团队的生态观测协议与采样会话协调服务",
+  "user_roles": ["研究协调员", "站点管理员", "野外调查员"],
+  "entities": ["观测协议", "观测站点", "采样会话", "观测读数", "活动事件"],
+  "workflows": [
+    {"id": "publish-protocol", "name": "发布观测协议", "actor": "研究协调员", "entry": "POST /protocols", "steps": ["校验主题和指标", "保存并激活协议"], "success": "返回激活协议", "failure": "重复指标返回校验错误", "verification": "发送协议创建请求并读取状态"},
+    {"id": "register-site", "name": "登记观测站点", "actor": "站点管理员", "entry": "POST /sites", "steps": ["校验区域与栖息地", "保存可用站点"], "success": "返回可用站点", "failure": "缺少区域返回校验错误", "verification": "发送站点创建请求并读取状态"},
+    {"id": "complete-survey", "name": "完成采样会话", "actor": "野外调查员", "entry": "POST /surveys/{id}/complete", "steps": ["开启采样会话并添加读数", "校验完整性后完成会话"], "success": "返回完成状态与质量摘要", "failure": "缺失必需指标时拒绝完成", "verification": "创建会话、提交读数并完成"},
+    {"id": "view-overview", "name": "查询观测概览", "actor": "研究协调员", "entry": "GET /overview?protocol_id=...", "steps": ["按协议汇总站点", "计算会话状态计数"], "success": "返回协议概览", "failure": "未知协议返回未找到", "verification": "请求种子协议的概览接口"}
+  ],
+  "module_plan": [
+    {"package": "internal/model", "workflow_ids": ["publish-protocol", "register-site", "complete-survey", "view-overview"]},
+    {"package": "internal/catalog", "workflow_ids": ["publish-protocol", "register-site", "complete-survey", "view-overview"]},
+    {"package": "internal/service", "workflow_ids": ["publish-protocol", "register-site", "complete-survey", "view-overview"]},
+    {"package": "internal/httpapi", "workflow_ids": ["publish-protocol", "register-site", "complete-survey", "view-overview"]}
+  ],
+  "interfaces": [
+    {"name": "protocol API", "workflow_ids": ["publish-protocol"]},
+    {"name": "site API", "workflow_ids": ["register-site"]},
+    {"name": "survey API", "workflow_ids": ["complete-survey"]},
+    {"name": "overview API", "workflow_ids": ["view-overview"]}
+  ]
+}
