@@ -15,7 +15,7 @@ func CompletedSurveys(source SurveyCatalog, protocolID string) []model.Survey {
 	surveys := source.ListSurveys(protocolID)
 	completed := make([]model.Survey, 0, len(surveys))
 	for _, survey := range surveys {
-		if survey.IsTerminal() || survey.State == model.SurveyCollecting {
+		if survey.IsTerminal() {
 			completed = append(completed, survey)
 		}
 	}

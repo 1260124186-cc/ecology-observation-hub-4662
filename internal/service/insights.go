@@ -42,7 +42,7 @@ func (application *Application) Insights(protocolID string) (ProtocolInsights, e
 		GeneratedAt:     application.Now(),
 		Statistics:      statistics,
 		Insights:        make([]Insight, 0),
-		Completed:       len(catalog.SurveysByState(application.Store, protocol.ID, model.SurveyCollecting)),
+		Completed:       len(catalog.SurveysByState(application.Store, protocol.ID, model.SurveyCompleted)),
 		Collecting:      len(catalog.SurveysByState(application.Store, protocol.ID, model.SurveyCollecting)),
 		SurveyIDs:       catalog.SurveyIDs(application.Store, protocol.ID),
 		TotalSamples:    statistics.TotalSamples(),
