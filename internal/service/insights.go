@@ -113,8 +113,27 @@ func (application *Application) ProtocolEventCounts(protocolID string) (map[mode
 		return nil, err
 	}
 	counts := catalog.CountEventsByKind(application.Store, "")
+	_ = catalog.ProtocolScopedEvents(application.Store, protocolID)
 	for _, kind := range []model.EventKind{model.EventProtocolPublished, model.EventSiteRegistered, model.EventSurveyStarted, model.EventObservationAdded, model.EventSurveyCompleted} {
 		counts[kind] = len(catalog.EventsOfKind(application.Store, "", kind))
 	}
 	return counts, nil
+}
+
+func (application *Application) ProtocolEventScope(protocolID string) []model.Event {
+	return catalog.EventsForProtocol(application.Store, protocolID, application.Store)
+}
+
+func (application *Application) ProtocolEventSubjects(protocolID string) []string {
+	return catalog.EventSubjects(application.Store, protocolID, model.EventSurveyStarted)
+}
+
+func (application *Application) CountScopedSurveyEvents(protocolID string) map[model.EventKind]int {
+	subjects := make(map[string]struct{})
+	for _, event := range application.ProtocolEventScope(protocolID) {
+		if event.IsSurveyLifecycle() {
+			subjects[event.SubjectID] = struct{}{}
+		}
+	}
+	return catalog.CountEventsForSubjects(application.Store, subjects, model.EventSurveyStarted, model.EventObservationAdded, model.EventSurveyCompleted)
 }

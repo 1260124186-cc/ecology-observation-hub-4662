@@ -10,6 +10,16 @@ type EventCatalog interface {
 	ListEvents(string) []model.Event
 }
 
+func ProtocolScopedEvents(source EventCatalog, subjectID string) []model.Event {
+	result := make([]model.Event, 0)
+	for _, event := range source.ListEvents(subjectID) {
+		if event.IsProtocolScoped() {
+			result = append(result, event)
+		}
+	}
+	return result
+}
+
 func CountEventsByKind(source EventCatalog, subjectID string) map[model.EventKind]int {
 	counts := make(map[model.EventKind]int)
 	for _, event := range source.ListEvents(subjectID) {
@@ -66,4 +76,55 @@ func SurveyIDs(source SurveyCatalog, protocolID string) []string {
 	}
 	sort.Strings(ids)
 	return ids
+}
+
+func EventsForProtocol(source EventCatalog, protocolID string, surveys SurveyCatalog) []model.Event {
+	ids := make(map[string]struct{})
+	for _, survey := range surveys.ListSurveys(protocolID) {
+		ids[survey.ID] = struct{}{}
+	}
+	result := make([]model.Event, 0)
+	for _, event := range ProtocolScopedEvents(source, "") {
+		if _, ok := ids[event.SubjectID]; ok {
+			result = append(result, event)
+		}
+	}
+	return result
+}
+
+func EventsOfKinds(source EventCatalog, subjectID string, kinds ...model.EventKind) []model.Event {
+	allowed := make(map[model.EventKind]struct{}, len(kinds))
+	for _, kind := range kinds {
+		allowed[kind] = struct{}{}
+	}
+	result := make([]model.Event, 0)
+	for _, event := range source.ListEvents(subjectID) {
+		if _, ok := allowed[event.Kind]; ok {
+			result = append(result, event)
+		}
+	}
+	return result
+}
+
+func EventSubjects(source EventCatalog, subjectID string, kind model.EventKind) []string {
+	seen := make(map[string]struct{})
+	for _, event := range EventsOfKind(source, subjectID, kind) {
+		seen[event.SubjectID] = struct{}{}
+	}
+	result := make([]string, 0, len(seen))
+	for value := range seen {
+		result = append(result, value)
+	}
+	sort.Strings(result)
+	return result
+}
+
+func CountEventsForSubjects(source EventCatalog, subjects map[string]struct{}, kinds ...model.EventKind) map[model.EventKind]int {
+	counts := make(map[model.EventKind]int)
+	for _, event := range EventsOfKinds(source, "", kinds...) {
+		if _, ok := subjects[event.SubjectID]; ok {
+			counts[event.Kind]++
+		}
+	}
+	return counts
 }

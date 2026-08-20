@@ -55,3 +55,34 @@ func (event Event) IsFor(subjectID string) bool {
 func (event Event) IsKind(kind EventKind) bool {
 	return event.Kind == kind
 }
+
+func (event Event) IsProtocolScoped() bool {
+	return event.Kind == EventProtocolPublished || event.Kind == EventSurveyStarted || event.Kind == EventObservationAdded || event.Kind == EventSurveyCompleted
+}
+
+func (event Event) ScopeLabel() string {
+	if event.IsProtocolScoped() {
+		return "protocol"
+	}
+	return "global"
+}
+
+func (event Event) IsSurveyLifecycle() bool {
+	switch event.Kind {
+	case EventSurveyStarted, EventObservationAdded, EventSurveyCompleted:
+		return true
+	default:
+		return false
+	}
+}
+
+func (event Event) ScopeKey() string {
+	if event.IsProtocolScoped() {
+		return event.SubjectID
+	}
+	return "global"
+}
+
+func (event Event) Describes(kind EventKind, subjectID string) bool {
+	return event.IsKind(kind) && event.IsFor(subjectID)
+}
