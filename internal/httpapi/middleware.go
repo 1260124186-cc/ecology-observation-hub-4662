@@ -29,7 +29,7 @@ func WithRecovery(next http.Handler) http.Handler {
 func WithMethodGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(writer http.ResponseWriter, request *http.Request) {
 		if request.Method == http.MethodTrace || request.Method == http.MethodConnect {
-			WriteJSON(writer, http.StatusMethodNotAllowed, ErrorResponse{Error: "method is not supported"})
+			WriteMethodNotAllowed(writer, "")
 			return
 		}
 		next.ServeHTTP(writer, request)

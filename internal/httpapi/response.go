@@ -12,6 +12,11 @@ type ErrorResponse struct {
 	Error string `json:"error"`
 }
 
+func WriteMethodNotAllowed(writer http.ResponseWriter, allowed string) {
+	writer.Header().Set("Allow", allowed)
+	WriteJSON(writer, http.StatusMethodNotAllowed, ErrorResponse{Error: "method is not allowed"})
+}
+
 func WriteJSON(writer http.ResponseWriter, status int, value any) {
 	writer.Header().Set("Content-Type", "application/json; charset=utf-8")
 	writer.WriteHeader(status)
