@@ -67,3 +67,30 @@ func SurveyIDs(source SurveyCatalog, protocolID string) []string {
 	sort.Strings(ids)
 	return ids
 }
+
+func CurrentInsightSurveys(source SurveyCatalog, protocolID string) []model.Survey {
+	result := make([]model.Survey, 0)
+	for _, survey := range source.ListSurveys(protocolID) {
+		if survey.CountsTowardCurrentInsights() {
+			result = append(result, survey)
+		}
+	}
+	return result
+}
+
+func ObservationsForSurveys(source SurveyCatalog, surveys []model.Survey) []model.Observation {
+	observations := make([]model.Observation, 0)
+	for _, survey := range surveys {
+		observations = append(observations, source.ListObservations(survey.ID)...)
+	}
+	sort.Slice(observations, func(left, right int) bool { return observations[left].Captured.Before(observations[right].Captured) })
+	return observations
+}
+
+func ObservationCountBySurveyState(source SurveyCatalog, protocolID string) map[model.SurveyState]int {
+	counts := make(map[model.SurveyState]int)
+	for _, survey := range source.ListSurveys(protocolID) {
+		counts[survey.State] += len(source.ListObservations(survey.ID))
+	}
+	return counts
+}

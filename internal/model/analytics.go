@@ -94,3 +94,41 @@ func (statistics ProtocolStatistics) HasMixedUnits() bool {
 	}
 	return false
 }
+
+func (statistics ProtocolStatistics) HasSamples() bool {
+	return statistics.TotalSamples() > 0
+}
+
+func BuildCurrentProtocolStatistics(protocol Protocol, observations []Observation) ProtocolStatistics {
+	return BuildProtocolStatistics(protocol, observations)
+}
+
+func (statistics ProtocolStatistics) SummaryLabel() string {
+	if statistics.TotalSamples() == 0 {
+		return "no completed samples"
+	}
+	return "completed samples available"
+}
+
+func (statistics ProtocolStatistics) MetricNames() []string {
+	names := make([]string, 0, len(statistics.Metrics))
+	for _, item := range statistics.Metrics {
+		names = append(names, item.Metric)
+	}
+	sort.Strings(names)
+	return names
+}
+
+func (statistics ProtocolStatistics) MetricsWithSamples() []MetricStatistics {
+	result := make([]MetricStatistics, 0)
+	for _, item := range statistics.Metrics {
+		if item.Count > 0 {
+			result = append(result, item)
+		}
+	}
+	return result
+}
+
+func (statistics ProtocolStatistics) HasReviewSamples() bool {
+	return statistics.ReviewSamples() > 0
+}

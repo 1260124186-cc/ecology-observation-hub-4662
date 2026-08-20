@@ -79,3 +79,39 @@ func (survey Survey) IsWritable() bool {
 func (survey Survey) IsTerminal() bool {
 	return survey.State == SurveyCompleted
 }
+
+// CountsTowardCurrentInsights identifies surveys whose observations are ready for the dashboard.
+func (survey Survey) CountsTowardCurrentInsights() bool {
+	return survey.State != SurveyPlanned
+}
+
+func (survey Survey) IsActive() bool {
+	return survey.State == SurveyCollecting
+}
+
+func (survey Survey) IsReadyForInsights() bool {
+	return survey.State == SurveyCompleted
+}
+
+func (survey Survey) StateRank() int {
+	switch survey.State {
+	case SurveyPlanned:
+		return 0
+	case SurveyCollecting:
+		return 1
+	case SurveyCompleted:
+		return 2
+	default:
+		return -1
+	}
+}
+
+func (survey Survey) InsightEligibilityReason() string {
+	if survey.IsReadyForInsights() {
+		return "completed survey"
+	}
+	if survey.IsActive() {
+		return "survey is still collecting"
+	}
+	return "survey has not started"
+}
