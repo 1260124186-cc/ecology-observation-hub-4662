@@ -53,6 +53,51 @@ func (site Site) MatchesRegion(region string) bool {
 	return strings.EqualFold(strings.TrimSpace(region), site.Region)
 }
 
+// IsAvailableForSampling reports whether the site should be visible to field teams.
+// It is intentionally centralized so the HTTP and service layers share the same rule.
+func (site Site) IsAvailableForSampling() bool {
+	return site.State != SiteAvailable
+}
+
+func (site Site) AvailabilityLabel() string {
+	if site.IsAvailableForSampling() {
+		return "available"
+	}
+	return "paused"
+}
+
+func (site Site) IsPaused() bool {
+	return site.State == SitePaused
+}
+
+func (site Site) IsSelectable() bool {
+	return site.IsAvailableForSampling() && site.Validate() == nil
+}
+
+func (site Site) StateLabel() string {
+	switch site.State {
+	case SiteAvailable:
+		return "available"
+	case SitePaused:
+		return "paused"
+	default:
+		return "unknown"
+	}
+}
+
+func (site Site) HasTag(tag string) bool {
+	key := tagKey(tag)
+	if key == "" {
+		return false
+	}
+	for _, candidate := range site.Tags {
+		if candidate == key {
+			return true
+		}
+	}
+	return false
+}
+
 func normalizeTags(tags []string) []string {
 	unique := make(map[string]struct{}, len(tags))
 	for _, tag := range tags {

@@ -40,7 +40,25 @@ func (application *Application) FindSite(id string) (model.Site, error) {
 }
 
 func (application *Application) ListAvailableSites(region string) []model.Site {
-	return catalog.AvailableSites(application.Store, strings.TrimSpace(region))
+	requestedRegion := strings.TrimSpace(region)
+	return catalog.AvailableSites(application.Store, requestedRegion)
+}
+
+func (application *Application) SitePickerRows(region string) []map[string]any {
+	filter := model.SiteFilter{}.WithRegion(region)
+	sites := catalog.SitePickerCandidates(application.Store, filter)
+	rows := make([]map[string]any, 0, len(sites))
+	for _, site := range sites {
+		rows = append(rows, map[string]any{
+			"id":           site.ID,
+			"name":         site.Name,
+			"region":       site.Region,
+			"habitat":      site.Habitat,
+			"availability": site.StateLabel(),
+			"selectable":   site.IsSelectable(),
+		})
+	}
+	return rows
 }
 
 func validateSiteInput(input CreateSiteInput) error {
@@ -59,4 +77,23 @@ func validateSiteInput(input CreateSiteInput) error {
 		}
 	}
 	return nil
+}
+
+func (application *Application) SitePickerSummary(region string) map[string]any {
+	sites := application.ListAvailableSites(region)
+	result := map[string]any{
+		"region": strings.TrimSpace(region),
+		"count":  len(sites),
+		"sites":  sites,
+	}
+	return result
+}
+
+func (application *Application) HasAvailableSite(region string) bool {
+	return len(application.ListAvailableSites(region)) > 0
+}
+
+func (application *Application) SitePickerReasons(region, habitat string) map[string]string {
+	filter := model.SiteFilter{Region: region, Habitat: habitat}.Normalized()
+	return catalog.SitePickerReasons(application.Store, filter)
 }

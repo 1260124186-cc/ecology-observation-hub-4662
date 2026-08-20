@@ -12,5 +12,6 @@ func (server *Server) handleCreateSite(writer http.ResponseWriter, request *http
 }
 
 func (server *Server) handleListSites(writer http.ResponseWriter, request *http.Request) {
-	WriteJSON(writer, http.StatusOK, server.application.ListAvailableSites(request.URL.Query().Get("region")))
+	region := request.URL.Query().Get("region")
+	WriteJSON(writer, http.StatusOK, server.application.SitePickerRows(region))
 }
