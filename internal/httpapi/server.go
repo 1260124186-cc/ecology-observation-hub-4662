@@ -31,7 +31,7 @@ func (server *Server) routes() {
 	server.mux.HandleFunc("POST /surveys", server.handleStartSurvey)
 	server.mux.HandleFunc("GET /overview", server.handleOverview)
 	server.mux.HandleFunc("GET /insights", server.handleInsights)
-	server.mux.HandleFunc("POST /protocol-events", server.handleProtocolEvents)
+	server.mux.HandleFunc("GET /protocol-events", server.handleProtocolEvents)
 	server.mux.HandleFunc("GET /readiness", server.handleReadiness)
 	server.mux.HandleFunc("GET /readiness-events", server.handleReadinessEvents)
 	server.mux.HandleFunc("GET /events", server.handleEvents)
