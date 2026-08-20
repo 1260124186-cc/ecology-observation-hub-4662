@@ -81,8 +81,9 @@ func (survey Survey) IsTerminal() bool {
 }
 
 // CountsTowardCurrentInsights identifies surveys whose observations are ready for the dashboard.
+// 只有已完成的采样会话才计入洞察统计，采集中或未开始的会话不贡献样本，避免未完成的现场数据提前影响发布判断。
 func (survey Survey) CountsTowardCurrentInsights() bool {
-	return survey.State != SurveyPlanned
+	return survey.State == SurveyCompleted
 }
 
 func (survey Survey) IsActive() bool {

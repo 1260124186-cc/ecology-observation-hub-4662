@@ -35,8 +35,9 @@ func (application *Application) Insights(protocolID string) (ProtocolInsights, e
 	if err != nil {
 		return ProtocolInsights{}, err
 	}
-	observations := catalog.CollectProtocolObservations(application.Store, protocol.ID)
-	observations = currentInsightObservations(observations)
+	// 只纳入已完成采样会话的读数，采集中会话的读数不计入洞察统计与趋势
+	insightSurveys := catalog.CurrentInsightSurveys(application.Store, protocol.ID)
+	observations := catalog.ObservationsForSurveys(application.Store, insightSurveys)
 	statistics := model.BuildProtocolStatistics(protocol, observations)
 	insights := ProtocolInsights{
 		ProtocolID:      protocol.ID,
@@ -118,16 +119,6 @@ func (application *Application) ProtocolEventCounts(protocolID string) (map[mode
 		counts[kind] = len(catalog.EventsOfKind(application.Store, "", kind))
 	}
 	return counts, nil
-}
-
-func currentInsightObservations(observations []model.Observation) []model.Observation {
-	result := make([]model.Observation, 0, len(observations))
-	for _, observation := range observations {
-		if observation.SurveyID != "" {
-			result = append(result, observation)
-		}
-	}
-	return result
 }
 
 func (application *Application) InsightSurveyStates(protocolID string) map[model.SurveyState]int {
