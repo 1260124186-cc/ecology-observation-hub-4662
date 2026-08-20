@@ -36,6 +36,8 @@ func (server *Server) routes() {
 	server.mux.HandleFunc("GET /readiness-events", server.handleReadinessEvents)
 	server.mux.HandleFunc("GET /events", server.handleEvents)
 	server.mux.HandleFunc("POST /demo/complete-survey", server.handleDemoSurvey)
+	// 写操作走 POST，只读的质量摘要查询走 GET，两条路由复用同一分发器并按子动作校验方法
+	server.mux.HandleFunc("GET /surveys/", server.handleSurveyAction)
 	server.mux.HandleFunc("POST /surveys/", server.handleSurveyAction)
 }
 
@@ -48,12 +50,27 @@ func (server *Server) handleSurveyAction(writer http.ResponseWriter, request *ht
 	}
 	switch parts[1] {
 	case "observations":
-		server.handleAddObservation(writer, request, parts[0])
+		server.requireMethod(writer, request, http.MethodPost, func() {
+			server.handleAddObservation(writer, request, parts[0])
+		})
 	case "complete":
-		server.handleCompleteSurvey(writer, request, parts[0])
+		server.requireMethod(writer, request, http.MethodPost, func() {
+			server.handleCompleteSurvey(writer, request, parts[0])
+		})
 	case "quality":
-		server.handleSurveyQuality(writer, request, parts[0])
+		server.requireMethod(writer, request, http.MethodGet, func() {
+			server.handleSurveyQuality(writer, request, parts[0])
+		})
 	default:
 		WriteJSON(writer, http.StatusNotFound, ErrorResponse{Error: "survey action not found"})
 	}
+}
+
+// requireMethod 校验请求方法，匹配则执行 action，否则返回 405
+func (server *Server) requireMethod(writer http.ResponseWriter, request *http.Request, method string, action func()) {
+	if request.Method != method {
+		WriteJSON(writer, http.StatusMethodNotAllowed, ErrorResponse{Error: "method is not supported"})
+		return
+	}
+	action()
 }
