@@ -56,7 +56,7 @@ func (site Site) MatchesRegion(region string) bool {
 // IsAvailableForSampling reports whether the site should be visible to field teams.
 // It is intentionally centralized so the HTTP and service layers share the same rule.
 func (site Site) IsAvailableForSampling() bool {
-	return site.State != SiteAvailable
+	return site.State == SiteAvailable
 }
 
 func (site Site) AvailabilityLabel() string {
