@@ -83,10 +83,14 @@ func (set RuleSet) ValidateFor(protocol Protocol) error {
 	return nil
 }
 
+// Evaluate 按协议规则评估读数质量：数值落在允许区间内为已接受，越界则需人工复核
 func (set RuleSet) Evaluate(observation Observation) QualityFlag {
 	for _, rule := range set.Rules {
 		if rule.Metric == observation.Metric {
-			return QualityAccepted
+			if rule.Contains(observation.Value) {
+				return QualityAccepted
+			}
+			return QualityReview
 		}
 	}
 	return QualityAccepted
