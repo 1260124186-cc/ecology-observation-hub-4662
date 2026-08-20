@@ -34,6 +34,11 @@ func WriteError(writer http.ResponseWriter, err error) {
 	WriteJSON(writer, status, ErrorResponse{Error: err.Error()})
 }
 
+func WriteMethodNotAllowed(writer http.ResponseWriter, allowed string) {
+	writer.Header().Set("Allow", allowed)
+	WriteJSON(writer, http.StatusMethodNotAllowed, ErrorResponse{Error: "method is not supported"})
+}
+
 func DecodeJSON(request *http.Request, target any) error {
 	decoder := json.NewDecoder(http.MaxBytesReader(nil, request.Body, 1024*1024))
 	decoder.DisallowUnknownFields()
