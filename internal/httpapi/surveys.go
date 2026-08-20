@@ -31,6 +31,10 @@ func (server *Server) handleCompleteSurvey(writer http.ResponseWriter, request *
 		WriteError(writer, err)
 		return
 	}
+	writeCompletedSurvey(writer, survey, summary)
+}
+
+func writeCompletedSurvey(writer http.ResponseWriter, survey any, summary any) {
 	WriteJSON(writer, http.StatusOK, map[string]any{"survey": survey, "quality": summary})
 }
 

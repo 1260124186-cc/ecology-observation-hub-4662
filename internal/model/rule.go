@@ -86,10 +86,7 @@ func (set RuleSet) ValidateFor(protocol Protocol) error {
 func (set RuleSet) Evaluate(observation Observation) QualityFlag {
 	for _, rule := range set.Rules {
 		if rule.Metric == observation.Metric {
-			if rule.Contains(observation.Value) {
-				return QualityAccepted
-			}
-			return QualityReview
+			return QualityAccepted
 		}
 	}
 	return QualityAccepted

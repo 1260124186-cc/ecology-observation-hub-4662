@@ -18,3 +18,7 @@ func ActiveProtocols(source ProtocolCatalog) []model.Protocol {
 	}
 	return active
 }
+
+func EvaluateObservationRule(rules model.RuleSet, observation model.Observation) model.QualityFlag {
+	return rules.Evaluate(observation)
+}

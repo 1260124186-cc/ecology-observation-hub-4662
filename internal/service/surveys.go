@@ -80,7 +80,7 @@ func (application *Application) AddObservation(surveyID string, input AddObserva
 		return model.Observation{}, catalog.ValidationError{Message: err.Error()}
 	}
 	if rules, exists := application.Rules[survey.ProtocolID]; exists {
-		observation.Flag = rules.Evaluate(observation)
+		observation.Flag = catalog.EvaluateObservationRule(rules, observation)
 	}
 	if err := application.Store.SaveObservation(observation); err != nil {
 		return model.Observation{}, err
