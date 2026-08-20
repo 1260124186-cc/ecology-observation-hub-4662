@@ -28,6 +28,7 @@ func (server *Server) routes() {
 	server.mux.HandleFunc("GET /protocols", server.handleListProtocols)
 	server.mux.HandleFunc("POST /sites", server.handleCreateSite)
 	server.mux.HandleFunc("GET /sites", server.handleListSites)
+	server.mux.HandleFunc("POST /sites/", server.handleSiteAction)
 	server.mux.HandleFunc("POST /surveys", server.handleStartSurvey)
 	server.mux.HandleFunc("GET /overview", server.handleOverview)
 	server.mux.HandleFunc("GET /insights", server.handleInsights)
@@ -37,6 +38,16 @@ func (server *Server) routes() {
 	server.mux.HandleFunc("GET /events", server.handleEvents)
 	server.mux.HandleFunc("POST /demo/complete-survey", server.handleDemoSurvey)
 	server.mux.HandleFunc("POST /surveys/", server.handleSurveyAction)
+}
+
+func (server *Server) handleSiteAction(writer http.ResponseWriter, request *http.Request) {
+	path := strings.TrimPrefix(request.URL.Path, "/sites/")
+	parts := strings.Split(path, "/")
+	if len(parts) == 2 && parts[0] != "" && parts[1] == "pause" {
+		server.handlePauseSite(writer, request, parts[0])
+		return
+	}
+	WriteJSON(writer, http.StatusNotFound, ErrorResponse{Error: "site action not found"})
 }
 
 func (server *Server) handleSurveyAction(writer http.ResponseWriter, request *http.Request) {

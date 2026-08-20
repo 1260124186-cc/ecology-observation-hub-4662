@@ -71,6 +71,16 @@ func (store *MemoryStore) GetSite(id string) (model.Site, error) {
 	return site, nil
 }
 
+func (store *MemoryStore) UpdateSite(site model.Site) error {
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if _, exists := store.sites[site.ID]; !exists {
+		return ErrNotFound
+	}
+	store.sites[site.ID] = site
+	return nil
+}
+
 func (store *MemoryStore) ListSites() []model.Site {
 	store.mu.RLock()
 	defer store.mu.RUnlock()

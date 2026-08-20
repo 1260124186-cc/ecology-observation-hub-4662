@@ -14,3 +14,7 @@ func (server *Server) handleCreateSite(writer http.ResponseWriter, request *http
 func (server *Server) handleListSites(writer http.ResponseWriter, request *http.Request) {
 	WriteJSON(writer, http.StatusOK, server.application.ListAvailableSites(request.URL.Query().Get("region")))
 }
+
+func (server *Server) handlePauseSite(writer http.ResponseWriter, request *http.Request, siteID string) {
+	WriteServiceResult(writer, http.StatusOK, func() (any, error) { return server.application.PauseSite(siteID) })
+}

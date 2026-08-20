@@ -1,4 +1,4 @@
-# ecology-observation-hub-4662 Docker 交付说明
+# ecology-observation-hub__020 Docker 交付说明
 
 ## 项目概览
 - Ecology Observation Hub is a small Go HTTP service for research teams that coordinate observation protocols, field sites, survey sessions, and measured values. It uses an in-memory
@@ -20,8 +20,8 @@ go run ./cmd/server
 ## Docker 构建
 
 ```bash
-./build_benzhi_docker.sh ecology-observation-hub-4662-benzhi linux/amd64
-docker run --rm -it ecology-observation-hub-4662-benzhi bash
+./build_benzhi_docker.sh ecology-observation-hub__020-benzhi linux/amd64
+docker run --rm -it ecology-observation-hub__020-benzhi bash
 ```
 
 ## 环境
